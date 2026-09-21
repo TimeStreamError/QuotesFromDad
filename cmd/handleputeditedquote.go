@@ -73,6 +73,32 @@ func (apiCfg *APIConfig) handlePutEditedQuote(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	// Now we use the Tags slice with the params.ID to create the links in the quotes_tags_link table
+	tagParam := database.SetQuoteTagsParams{}
+	tagParam.QuoteID = params.ID // only need to set this once, all the tags are linked to this quote
+	for _, tagID := range data.Tags {
+		tagUUID, err := uuid.Parse(tagID)
+		if err != nil {
+			respondWithError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		tagParam.TagID = tagUUID
+		err = qtx.SetQuoteTags(r.Context(), tagParam)
+		if err != nil {
+			respondWithError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	}
+
+	// Now all three tasks have been completed, commit
+
+	err = tx.Commit()
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	// could send nil, but I send the quote. Just need the StatusOK
 	responseJson := struct {
 		Quote string `json:"quote"`
 	}{Quote: responseQuote.Quote}

@@ -41,7 +41,7 @@ func (apiCfg *APIConfig) handleEditQuote(w http.ResponseWriter, r *http.Request)
 	}
 	templateParams := TemplateParams{}
 
-	tagNames, err := apiCfg.dbQueries.GetAllTags(r.Context())
+	tagNames, err := apiCfg.dbQueries.GetAllTags(r.Context(), quoteID)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, err.Error())
 		return
