@@ -1,0 +1,5 @@
+.env
+/database/
+*.csv
+/quotes
+.DS_Store

@@ -18,7 +18,9 @@
 
     <body>
 
-    <div id="quote-section"><p>"{{ .Quote }}"</p><br><p id="author-section">-{{ .Author }}</p></div>
+    <div id="quote-section"><p>"{{ .Quote }}"</p><br>
+    {{if .Author }}<p id="author-section">-{{ .Author }}</p>{{end}}
+    </div>
 
     <script>
     function sizeText(containerElement) {
@@ -45,7 +47,7 @@
         containerElement.style.fontSize = high + 'px';
         const authorSection = document.getElementById("author-section");
         const authorSize = Math.floor(high/2);
-        authorSection.style.fontSize = authorSize + 'px';
+        {{if .Author }}authorSection.style.fontSize = authorSize + 'px';{{end}}
 
     }
     const quotesection = document.getElementById("quote-section");

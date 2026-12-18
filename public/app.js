@@ -212,7 +212,9 @@ async function importCSV(event) {
 }
 
 async function quoteReset(event) {
-  const response = await fetch("/api/quotes/reset");
+  const response = await fetch("/api/quotes/reset", {
+    method: "DELETE"
+  });
 }
 
 async function addTag(event) {

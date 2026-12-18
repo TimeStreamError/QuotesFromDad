@@ -8,7 +8,7 @@ import (
 func (apiCfg *APIConfig) handleGetRandom(w http.ResponseWriter, r *http.Request) {
 	randomQuote, err := apiCfg.dbQueries.GetRandom(r.Context())
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, err.Error())
+		http.Error(w, "Sorry kids, Dad will be right back!", http.StatusInternalServerError)
 		return
 	}
 
@@ -27,12 +27,13 @@ func (apiCfg *APIConfig) handleGetRandom(w http.ResponseWriter, r *http.Request)
 	var tmplFile = "templates/randomquote.tmpl"
 	tmpl, err := template.ParseFiles(tmplFile)
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, err.Error())
+		http.Error(w, "Sorry kids, Dad will be right back!", http.StatusInternalServerError)
 		return
 	}
+	w.Header().Set("Cache-Control", "no-store")
 	err = tmpl.Execute(w, data)
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, err.Error())
+		http.Error(w, "Sorry kids, Dad will be right back!", http.StatusInternalServerError)
 		return
 	}
 }
