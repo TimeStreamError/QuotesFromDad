@@ -54,7 +54,7 @@ func main() {
 	// the various path handlers
 	r.Handle("/*", http.FileServer(http.Dir(".")))
 	r.Post("/api/quotes", apiCfg.handlePutQuote)                 // put quote requires login
-	r.Post("/api/import/{filename}", apiCfg.handleImportCSV)     // import requires login
+	r.Post("/api/uploadcsv", apiCfg.handleImportCSV)             // import requires login
 	r.Get("/api/quotes", apiCfg.handleGetAllQuotes)              // all quotes requires login
 	r.Get("/random", apiCfg.handleGetRandom)                     // no login required, will use UUID id
 	r.Post("/admin/login", apiCfg.handlerLogin)                  // no login required, but user needs to be in db

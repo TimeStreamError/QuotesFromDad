@@ -1,12 +1,16 @@
 
     <form onsubmit="putEditedQuote(event)">
-        <input id="quote-text" type="text" value="{{ .Quote }}">
+        <textarea id="quote-text" rows="10" cols="50">{{ .Quote }}</textarea>
         <input id="quote-author" type="text" value="{{ .Author }}">
         <input id="quote-id" type="hidden" value="{{ .ID }}">
         <button type="submit">Save</button>
 
+        <div id="tag-area">
         {{ range .Tags}}
-            <p><input type="checkbox" class="tag-checkbox" name="{{ .Name }}" value="{{ .ID }}"><label for="{{ .Name }}">{{ .Name }}</label></p>
+            <p><input type="checkbox" class="tag-checkbox" name="{{ .Name }}" 
+            value="{{ .ID }}"{{if .Checked}} checked{{else}}{{end}}><label 
+            for="{{ .Name }}">{{ .Name }}</label></p>
         {{ end }}
+        </div>
 
     </form>

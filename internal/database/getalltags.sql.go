@@ -12,18 +12,20 @@ import (
 )
 
 const getAllTags = `-- name: GetAllTags :many
-SELECT name, id
+SELECT tags.name AS name, tags.id AS id, quotes_tags_link.tag_id IS NOT NULL AS checked
 FROM tags
-ORDER BY name ASC
+LEFT JOIN quotes_tags_link ON tags.id=quotes_tags_link.tag_id AND quotes_tags_link.quote_id=?1
+ORDER BY tags.name ASC
 `
 
 type GetAllTagsRow struct {
-	Name string
-	ID   uuid.UUID
+	Name    string
+	ID      uuid.UUID
+	Checked bool
 }
 
-func (q *Queries) GetAllTags(ctx context.Context) ([]GetAllTagsRow, error) {
-	rows, err := q.db.QueryContext(ctx, getAllTags)
+func (q *Queries) GetAllTags(ctx context.Context, quoteID uuid.UUID) ([]GetAllTagsRow, error) {
+	rows, err := q.db.QueryContext(ctx, getAllTags, quoteID)
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +33,7 @@ func (q *Queries) GetAllTags(ctx context.Context) ([]GetAllTagsRow, error) {
 	var items []GetAllTagsRow
 	for rows.Next() {
 		var i GetAllTagsRow
-		if err := rows.Scan(&i.Name, &i.ID); err != nil {
+		if err := rows.Scan(&i.Name, &i.ID, &i.Checked); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

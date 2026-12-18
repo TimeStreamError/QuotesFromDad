@@ -1,6 +1,7 @@
 html, body {
     margin: 0;
     height: 100%;
+    
 }
 
 #page {
@@ -11,12 +12,14 @@ html, body {
 
 nav {
     flex: 0 0 auto;
+    background-color: purple;
 }
 
 main {
     flex: 1;
     min-height: 0;
     overflow: auto;
+    background-image: linear-gradient(to bottom right, purple, orange);
 } 
 
 #quote-section p {
@@ -36,4 +39,10 @@ main {
     color: blue;
     text-decoration: underline;
     cursor: pointer;
+}
+
+#tag-area {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem 2rem;
 }

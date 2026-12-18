@@ -7,11 +7,9 @@ document.getElementById('login-form').addEventListener('submit', async (event) =
 console.log("Setting up quote event listener");
 document.getElementById("allquotes-section").addEventListener("click", function(event) {
     const button = event.target.closest(".edit-quote");
-    console.log("Quote button clicked");
     if (!button) {
         return;
     }
-    console.log(button.dataset.id)
     showEditQuote(button.dataset.id);
     });
 
@@ -93,7 +91,6 @@ async function allQuotes() {
 
   // Show the DIV that displays all the quotes
   showSection("allquotes-section");
-  console.log("Starting to get all quotes")
   try { // in case something goes very wrong, beyond stuff handled via status
 
     //fetch all the quotes via the REST API
@@ -149,6 +146,10 @@ function showImportCSV() {
 
 function showHome() {
   showSection("home-section");
+}
+
+function showSignup() {
+  showSection("signup-section");
 }
 
 function showLogin() {
@@ -229,4 +230,30 @@ async function addTag(event) {
 
 function showAddTag() {
   showSection("add-tag-section");
+}
+
+async function uploadCSV(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("csvfile");
+    const file = input.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("csv", file);
+
+    const response = await fetch("/api/uploadcsv", {
+        method: "POST",
+        body: formData
+    });
+
+    if (!response.ok) {
+        console.error(await response.text());
+        return;
+    }
+
+    console.log("Upload successful");
 }

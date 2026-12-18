@@ -2,44 +2,28 @@ package main
 
 import (
 	"encoding/csv"
-	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"time"
 
-	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/timestreamerror/capstone/internal/database"
 )
 
-func importCSV(filename string) ([][]string, error) {
-	file, err := os.Open(filename)
+func (apiCfg *APIConfig) handleImportCSV(w http.ResponseWriter, r *http.Request) {
+	file, header, err := r.FormFile("csv")
 	if err != nil {
-		return [][]string{}, err
+		respondWithError(w, http.StatusBadRequest, err.Error())
+		return
 	}
 	defer file.Close()
+	log.Println(header.Filename)
 
 	reader := csv.NewReader(file)
-
+	reader.FieldsPerRecord = 2
 	records, err := reader.ReadAll()
 	if err != nil {
-		return [][]string{}, err
-	}
-	fmt.Println("*2*")
-	for _, record := range records {
-		fmt.Println(record)
-	}
-	return records, nil
-}
-
-func (apiCfg *APIConfig) handleImportCSV(w http.ResponseWriter, r *http.Request) {
-	filename := chi.URLParam(r, "filename")
-	filename = "./csv/" + filename
-	log.Println(filename)
-	records, err := importCSV(filename)
-	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, err.Error())
+		respondWithError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -59,7 +43,13 @@ func (apiCfg *APIConfig) handleImportCSV(w http.ResponseWriter, r *http.Request)
 		} else {
 			dbParams.Author.Valid = false
 		}
-		apiCfg.dbQueries.PutQuote(r.Context(), dbParams)
+		_, err = apiCfg.dbQueries.PutQuote(r.Context(), dbParams)
+		if err != nil {
+			respondWithError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
 	}
+
+	respondWithJSON(w, http.StatusOK, nil)
 
 }
