@@ -20,10 +20,11 @@ async function submitQuote(event) {
 
     event.preventDefault();
 
-    const response = await fetch("/admin/quotes", {
+    const response = await fetch("/api/quotes", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            'Authorization': `Bearer ${authToken}`
         },
         body: JSON.stringify({
             quotation: document.getElementById("quote").value,
@@ -166,7 +167,11 @@ function showSection(id) {
 
 async function showEditQuote(id) {
 
-    const response = await fetch(`/api/quotes/${id}`);
+    const response = await fetch(`/api/quotes/${id}`, {
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
     const data = await response.text();
 
     document.getElementById("edit-quote-section").innerHTML = data;
@@ -182,7 +187,8 @@ async function putEditedQuote(event) {
     const response = await fetch(`/api/quotes/${quoteID}`, {
       method: "PUT",
       headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          'Authorization': `Bearer ${authToken}`
       },
       body: JSON.stringify({
           quotation: document.getElementById("quote-text").value,
@@ -196,24 +202,12 @@ async function putEditedQuote(event) {
     console.log(responseJson)
 }
 
-async function importCSV(event) {
-  event.preventDefault();
-  const filename = document.getElementById("filename").files[0].name;
-    const response = await fetch(`/api/import/${filename}`, {
-      method: "POST",
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        filename: filename,
-      })
-    });
-  const responseStatus = await response.json();
-}
-
 async function quoteReset(event) {
   const response = await fetch("/api/quotes/reset", {
-    method: "DELETE"
+    method: "DELETE",
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
   });
 }
 
@@ -224,6 +218,7 @@ async function addTag(event) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      'Authorization': `Bearer ${authToken}`,
     },
     body: JSON.stringify({name: tagName,})
   });
@@ -249,6 +244,9 @@ async function uploadCSV(event) {
 
     const response = await fetch("/api/uploadcsv", {
         method: "POST",
+        headers: {
+          'Authorization': `Bearer ${authToken}`
+        },
         body: formData
     });
 
